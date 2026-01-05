@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>广州职场薪资 & 退休金计算器</title>
+    <style>
+        :root {
+            --primary-color: #007AFF;
+            --bg-color: #f5f5f7;
+            --card-bg: #ffffff;
+            --text-color: #1d1d1f;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #666;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d2d2d7;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result-section {
+            display: none;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .big-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            text-align: left;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        th {
+            color: #888;
+            font-weight: normal;
+        }
+        .highlight {
+            color: #e00;
+            font-weight: bold;
+        }
+        .note {
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>广州薪资 & 退休金预估</h1>
+
+    <div class="card">
+        <div class="form-group">
+            <label>税前月薪 (元)</label>
+            <input type="number" id="grossSalary" placeholder="例如：10000">
+        </div>
+        <div class="form-group">
+            <label>公积金缴纳比例 (%) - 广州通常5%-12%</label>
+            <select id="fundRate">
+                <option value="0.05">5%</option>
+                <option value="0.08">8%</option>
+                <option value="0.10">10%</option>
+                <option value="0.12" selected>12%</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>开始工作的年龄 (岁)</label>
+            <input type="number" id="startAge" placeholder="例如：22" value="22">
+        </div>
+        <div class="form-group">
+            <label>预计退休年龄 (岁) - 男60/女55</label>
+            <input type="number" id="retireAge" placeholder="例如：60" value="60">
+        </div>
+        <button onclick="calculate()">开始计算</button>
+    </div>
+
+    <div class="card result-section" id="salaryResult">
+        <div class="result-header">
+            <span>实发工资 (到手)</span>
+            <span class="big-number" id="netSalary">¥0.00</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>项目</th>
+                    <th>个人缴纳/扣除</th>
+                    <th>单位缴纳(估算)</th>
+                </tr>
+            </thead>
+            <tbody id="deductionTable">
+                </tbody>
+        </table>
+    </div>
+
+    <div class="card result-section" id="pensionResult">
+        <div class="result-header">
+            <span>预估月退休金</span>
+            <span class="big-number" id="pensionTotal">¥0.00</span>
+        </div>
+        <p style="font-size: 14px; margin-bottom: 5px;">
+            您的总工龄预计为：<strong id="totalYears">0</strong> 年
+        </p>
+        <table>
+            <tr>
+                <td>基础养老金 (社会统筹)</td>
+                <td id="basicPension">¥0.00</td>
+            </tr>
+            <tr>
+                <td>个人账户养老金 (个人存的)</td>
+                <td id="personalPension">¥0.00</td>
+            </tr>
+        </table>
+        <div class="note">
+            *注：退休金计算极其复杂，涉及未来社会平均工资增长。此模型假设您的工资和社会平均工资保持当前水平不变，仅作“静态参考”。实际金额通常会因通胀和社平工资上涨而更高。
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        const salary = parseFloat(document.getElementById('grossSalary').value);
+        const fundRate = parseFloat(document.getElementById('fundRate').value);
+        const startAge = parseInt(document.getElementById('startAge').value);
+        const retireAge = parseInt(document.getElementById('retireAge').value);
+
+        if (!salary || !startAge || !retireAge) {
+            alert("请输入完整的薪资和年龄信息");
+            return;
+        }
+
+        // --- 1. 五险一金计算 (广州参考比例 2024-2025) ---
+        // 假设基数上下限：下限按照广州最低工资/社平60%估算，上限按社平300%估算
+        // 为简化，此处直接使用输入工资作为基数（实际会有上下限封顶）
+
+        // 个人比例
+        const ratePension = 0.08; // 养老
+        const rateMedical = 0.02; // 医疗
+        const rateUnemployment = 0.002; // 失业 (广州目前0.2%)
+        const rateInjury = 0; // 工伤 (个人不缴)
+        const rateMaternity = 0; // 生育 (个人不缴)
+
+        // 公司比例 (估算)
+        const rateCompPension = 0.15; 
+        const rateCompMedical = 0.055; 
+        const rateCompUnemployment = 0.0048; 
+        const rateCompInjury = 0.002; 
+        const rateCompMaternity = 0.0085; 
+
+        // 计算个人扣款
+        const payPension = salary * ratePension;
+        const payMedical = salary * rateMedical;
+        const payUnemployment = salary * rateUnemployment;
+        const payFund = salary * fundRate;
+
+        const totalInsurance = payPension + payMedical + payUnemployment + payFund;
+
+        // 计算个税 (简化版，未扣除专项附加)
+        // 应纳税所得额 = 税前 - 5000 - 五险一金
+        let taxableIncome = salary - 5000 - totalInsurance;
+        if (taxableIncome < 0) taxableIncome = 0;
+
+        let tax = 0;
+        if (taxableIncome > 0) {
+            if (taxableIncome <= 3000) tax = taxableIncome * 0.03;
+            else if (taxableIncome <= 12000) tax = taxableIncome * 0.1 - 210;
+            else if (taxableIncome <= 25000) tax = taxableIncome * 0.2 - 1410;
+            else if (taxableIncome <= 35000) tax = taxableIncome * 0.25 - 2660;
+            else if (taxableIncome <= 55000) tax = taxableIncome * 0.3 - 4410;
+            else if (taxableIncome <= 80000) tax = taxableIncome * 0.35 - 7160;
+            else tax = taxableIncome * 0.45 - 15160;
+        }
+
+        const netSalary = salary - totalInsurance - tax;
+
+        // 填充薪资结果
+        document.getElementById('netSalary').innerText = '¥' + netSalary.toFixed(2);
+
+        const tableBody = document.getElementById('deductionTable');
+        tableBody.innerHTML = `
+            <tr><td>养老保险 (8%)</td><td>¥${payPension.toFixed(2)}</td><td>¥${(salary * rateCompPension).toFixed(2)}</td></tr>
+            <tr><td>医疗保险 (2%)</td><td>¥${payMedical.toFixed(2)}</td><td>¥${(salary * rateCompMedical).toFixed(2)}</td></tr>
+            <tr><td>失业保险 (0.2%)</td><td>¥${payUnemployment.toFixed(2)}</td><td>¥${(salary * rateCompUnemployment).toFixed(2)}</td></tr>
+            <tr><td>住房公积金 (${(fundRate*100).toFixed(0)}%)</td><td>¥${payFund.toFixed(2)}</td><td>¥${(salary * fundRate).toFixed(2)}</td></tr>
+            <tr class="highlight"><td>个人所得税</td><td>¥${tax.toFixed(2)}</td><td>-</td></tr>
+            <tr style="background:#f9f9f9; font-weight:bold;"><td>个人扣除总计</td><td>¥${(totalInsurance + tax).toFixed(2)}</td><td>-</td></tr>
+        `;
+
+        // --- 2. 退休金预估 (静态简化模型) ---
+        // 核心公式：基础养老金 + 个人账户养老金
+
+        const yearsWorked = retireAge - startAge; // 工龄
+
+        // A. 基础养老金 ≈ (全省上年度在岗职工月平均工资 + 本人指数化月平均缴费工资) ÷ 2 × 缴费年限 × 1%
+        // 为了简化，假设"社平工资"就是您现在的工资（或者您现在的工资处于社平水平）
+        // 如果您的工资高于社平，这个算法会稍微保守一点；如果低于，会高一点。
+        // 这里设定一个 广州社平工资参考值 (2024年约为 12000左右，随时间变动)
+        const cityAvgSalary = 12000; 
+
+        // 指数化工资：简单理解为您工资和社平工资的比例
+        let indexedSalary = salary;
+        // 封顶保底逻辑简化：工资不能超过社平300%
+        if (salary > cityAvgSalary * 3) indexedSalary = cityAvgSalary * 3;
+        if (salary < cityAvgSalary * 0.6) indexedSalary = cityAvgSalary * 0.6;
+
+        const basicPension = (cityAvgSalary + indexedSalary) / 2 * yearsWorked * 0.01;
+
+        // B. 个人账户养老金 = 个人账户储存额 ÷ 计发月数
+        // 计发月数：60岁退休是139个月，55岁是170个月，50岁是195个月
+        let monthsDivisor = 139;
+        if (retireAge <= 55) monthsDivisor = 170;
+        if (retireAge <= 50) monthsDivisor = 195;
+
+        // 个人账户总额 ≈ 每月交的养老金 * 12个月 * 工作年限
+        // (注：实际会有利息，这里忽略利息，仅作静态估算)
+        const personalAccountTotal = payPension * 12 * yearsWorked;
+        const personalAccountPension = personalAccountTotal / monthsDivisor;
+
+        const totalPension = basicPension + personalAccountPension;
+
+        // 填充退休结果
+        document.getElementById('totalYears').innerText = yearsWorked;
+        document.getElementById('pensionTotal').innerText = '¥' + totalPension.toFixed(2);
+        document.getElementById('basicPension').innerText = '¥' + basicPension.toFixed(2);
+        document.getElementById('personalPension').innerText = '¥' + personalAccountPension.toFixed(2);
+
+        // 显示结果区域
+        document.getElementById('salaryResult').style.display = 'block';
+        document.getElementById('pensionResult').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
