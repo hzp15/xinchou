@@ -6,68 +6,140 @@
     <title>广州职场薪资 & 退休金计算器</title>
     <style>
         :root {
-            --primary-color: #007AFF;
-            --bg-color: #f5f5f7;
-            --card-bg: #ffffff;
-            --text-color: #1d1d1f;
+            --primary-color: #7c5cff;
+            --secondary-color: #00e0ff;
+            --accent-color: #ffb347;
+            --bg-color: #0d0f1a;
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --card-border: rgba(255, 255, 255, 0.18);
+            --text-color: #f5f7ff;
+            --muted-color: rgba(255, 255, 255, 0.65);
+            --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        }
+        * {
+            box-sizing: border-box;
         }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
+            font-family: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             margin: 0;
-            padding: 20px;
+            min-height: 100vh;
+            background: radial-gradient(circle at 15% 10%, rgba(124, 92, 255, 0.45), transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(0, 224, 255, 0.35), transparent 40%),
+                radial-gradient(circle at 50% 85%, rgba(255, 179, 71, 0.25), transparent 40%),
+                var(--bg-color);
+            color: var(--text-color);
             display: flex;
             justify-content: center;
+            padding: 32px 20px 60px;
+        }
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        body::before {
+            background-image: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.08), transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.06), transparent 45%);
+            opacity: 0.8;
+        }
+        body::after {
+            backdrop-filter: blur(40px);
         }
         .container {
             width: 100%;
-            max-width: 600px;
+            max-width: 720px;
+        }
+        .hero {
+            text-align: center;
+            margin-bottom: 26px;
+            position: relative;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted-color);
+            margin-bottom: 14px;
         }
         h1 {
-            text-align: center;
-            font-size: 24px;
-            margin-bottom: 20px;
+            font-size: 30px;
+            margin: 0 0 12px;
+            letter-spacing: 0.02em;
+        }
+        .hero p {
+            margin: 0;
+            color: var(--muted-color);
+            font-size: 14px;
         }
         .card {
             background: var(--card-bg);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--card-border);
+            margin-bottom: 22px;
+            backdrop-filter: blur(18px);
+            animation: floatIn 0.6s ease both;
+        }
+        .card + .card {
+            animation-delay: 0.08s;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
         }
         .form-group {
-            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
         label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 500;
-            font-size: 14px;
-            color: #666;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--muted-color);
         }
         input, select {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #d2d2d7;
-            border-radius: 8px;
-            font-size: 16px;
-            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            font-size: 15px;
+            background: rgba(14, 18, 32, 0.8);
+            color: var(--text-color);
+            outline: none;
+            transition: border 0.2s ease, box-shadow 0.2s ease;
+        }
+        input:focus, select:focus {
+            border-color: rgba(124, 92, 255, 0.8);
+            box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.2);
         }
         button {
             width: 100%;
-            padding: 12px;
-            background-color: var(--primary-color);
-            color: white;
+            padding: 14px 18px;
+            background: linear-gradient(120deg, var(--primary-color), var(--secondary-color));
+            color: #0d0f1a;
             border: none;
-            border-radius: 8px;
+            border-radius: 14px;
             font-size: 16px;
-            font-weight: bold;
+            font-weight: 700;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 12px 24px rgba(124, 92, 255, 0.35);
         }
         button:hover {
-            background-color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 18px 30px rgba(0, 224, 255, 0.35);
         }
         .result-section {
             display: none;
@@ -76,14 +148,19 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .result-header span:first-child {
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--muted-color);
         }
         .big-number {
-            font-size: 28px;
-            font-weight: bold;
-            color: var(--primary-color);
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--secondary-color);
         }
         table {
             width: 100%;
@@ -92,51 +169,81 @@
         }
         th, td {
             text-align: left;
-            padding: 8px 0;
-            border-bottom: 1px solid #f0f0f0;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
         th {
-            color: #888;
+            color: rgba(255, 255, 255, 0.55);
             font-weight: normal;
         }
         .highlight {
-            color: #e00;
-            font-weight: bold;
+            color: #ff7a88;
+            font-weight: 700;
         }
         .note {
             font-size: 12px;
-            color: #999;
-            margin-top: 10px;
-            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.55);
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+        .footer-tag {
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.45);
+            margin-top: 18px;
+        }
+        @keyframes floatIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @media (max-width: 560px) {
+            h1 {
+                font-size: 24px;
+            }
+            .card {
+                padding: 20px;
+            }
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>广州薪资 & 退休金预估</h1>
+    <div class="hero">
+        <div class="hero-badge">GZ · Smart Salary Lab</div>
+        <h1>广州薪资 & 退休金预估</h1>
+        <p>玻璃拟态 + 霓虹渐变，让你的薪资洞察更直观。</p>
+    </div>
 
     <div class="card">
-        <div class="form-group">
-            <label>税前月薪 (元)</label>
-            <input type="number" id="grossSalary" placeholder="例如：10000">
-        </div>
-        <div class="form-group">
-            <label>公积金缴纳比例 (%) - 广州通常5%-12%</label>
-            <select id="fundRate">
-                <option value="0.05">5%</option>
-                <option value="0.08">8%</option>
-                <option value="0.10">10%</option>
-                <option value="0.12" selected>12%</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label>开始工作的年龄 (岁)</label>
-            <input type="number" id="startAge" placeholder="例如：22" value="22">
-        </div>
-        <div class="form-group">
-            <label>预计退休年龄 (岁) - 男60/女55</label>
-            <input type="number" id="retireAge" placeholder="例如：60" value="60">
+        <div class="grid">
+            <div class="form-group">
+                <label>税前月薪 (元)</label>
+                <input type="number" id="grossSalary" placeholder="例如：10000">
+            </div>
+            <div class="form-group">
+                <label>公积金缴纳比例 (%) - 广州通常5%-12%</label>
+                <select id="fundRate">
+                    <option value="0.05">5%</option>
+                    <option value="0.08">8%</option>
+                    <option value="0.10">10%</option>
+                    <option value="0.12" selected>12%</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>开始工作的年龄 (岁)</label>
+                <input type="number" id="startAge" placeholder="例如：22" value="22">
+            </div>
+            <div class="form-group">
+                <label>预计退休年龄 (岁) - 男60/女55</label>
+                <input type="number" id="retireAge" placeholder="例如：60" value="60">
+            </div>
         </div>
         <button onclick="calculate()">开始计算</button>
     </div>
@@ -181,6 +288,7 @@
             *注：退休金计算极其复杂，涉及未来社会平均工资增长。此模型假设您的工资和社会平均工资保持当前水平不变，仅作“静态参考”。实际金额通常会因通胀和社平工资上涨而更高。
         </div>
     </div>
+    <div class="footer-tag">打造你的财务赛博仪表盘 · 2024</div>
 </div>
 
 <script>
